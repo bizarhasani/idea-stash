@@ -1,0 +1,31 @@
+name: Stash Ideas
+
+on:
+  schedule:
+    - cron: "33 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git identity
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'bizarhasani' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '136457920+bizarhasani@users.noreply.github.com' }}"
+
+      - name: Run stash script
+        run: bash scripts/stash.sh
+
+      - name: Push changes
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
